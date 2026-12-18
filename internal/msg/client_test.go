@@ -103,17 +103,21 @@ func TestRenderJSON(t *testing.T) {
 	require.NoError(t, err)
 
 	var payload struct {
-		Version  string            `json:"diun_version"`
-		Hostname string            `json:"hostname"`
-		Status   string            `json:"status"`
-		Provider string            `json:"provider"`
-		Image    string            `json:"image"`
-		HubLink  string            `json:"hub_link"`
-		MIMEType string            `json:"mime_type"`
-		Digest   digest.Digest     `json:"digest"`
-		Created  *time.Time        `json:"created"`
-		Platform string            `json:"platform"`
-		Metadata map[string]string `json:"metadata"`
+		Version          string            `json:"diun_version"`
+		Hostname         string            `json:"hostname"`
+		Status           string            `json:"status"`
+		Provider         string            `json:"provider"`
+		Image            string            `json:"image"`
+		HubLink          string            `json:"hub_link"`
+		MIMEType         string            `json:"mime_type"`
+		Digest           digest.Digest     `json:"digest"`
+		Created          *time.Time        `json:"created"`
+		Platform         string            `json:"platform"`
+		PreviousMIMEType string            `json:"previous_mime_type"`
+		PreviousDigest   digest.Digest     `json:"previous_digest"`
+		PreviousCreated  *time.Time        `json:"previous_created"`
+		PreviousPlatform string            `json:"previous_platform"`
+		Metadata         map[string]string `json:"metadata"`
 	}
 	require.NoError(t, json.Unmarshal(body, &payload))
 
@@ -126,9 +130,29 @@ func TestRenderJSON(t *testing.T) {
 	assert.Equal(t, "application/vnd.docker.distribution.manifest.v2+json", payload.MIMEType)
 	assert.Equal(t, digest.Digest("sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"), payload.Digest)
 	assert.Equal(t, "linux/amd64", payload.Platform)
+	assert.Equal(t, "application/vnd.docker.distribution.manifest.v2+json", payload.PreviousMIMEType)
+	assert.Equal(t, digest.Digest("sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"), payload.PreviousDigest)
+	assert.Equal(t, "linux/arm64", payload.PreviousPlatform)
 	assert.Equal(t, map[string]string{"owner": "ops", "ticket": "DIUN-123"}, payload.Metadata)
 	require.NotNil(t, payload.Created)
 	assert.Equal(t, time.Date(2026, 5, 24, 12, 34, 56, 0, time.UTC), *payload.Created)
+	require.NotNil(t, payload.PreviousCreated)
+	assert.Equal(t, time.Date(2026, 5, 20, 8, 15, 0, 0, time.UTC), *payload.PreviousCreated)
+}
+
+func TestRenderJSONOmitsPreviousManifestWhenUnknown(t *testing.T) {
+	client := newTestClient(t, Options{})
+	client.opts.Entry.PreviousManifest = nil
+
+	body, err := client.RenderJSON()
+	require.NoError(t, err)
+
+	var payload map[string]any
+	require.NoError(t, json.Unmarshal(body, &payload))
+	assert.NotContains(t, payload, "previous_mime_type")
+	assert.NotContains(t, payload, "previous_digest")
+	assert.NotContains(t, payload, "previous_created")
+	assert.NotContains(t, payload, "previous_platform")
 }
 
 func TestRenderEnv(t *testing.T) {
@@ -145,6 +169,10 @@ func TestRenderEnv(t *testing.T) {
 		"DIUN_ENTRY_DIGEST=sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
 		"DIUN_ENTRY_CREATED=2026-05-24 12:34:56 +0000 UTC",
 		"DIUN_ENTRY_PLATFORM=linux/amd64",
+		"DIUN_ENTRY_PREVIOUS_MIMETYPE=application/vnd.docker.distribution.manifest.v2+json",
+		"DIUN_ENTRY_PREVIOUS_DIGEST=sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+		"DIUN_ENTRY_PREVIOUS_CREATED=2026-05-20 08:15:00 +0000 UTC",
+		"DIUN_ENTRY_PREVIOUS_PLATFORM=linux/arm64",
 		"DIUN_ENTRY_METADATA_OWNER=ops",
 		"DIUN_ENTRY_METADATA_TICKET=DIUN-123",
 	}, client.RenderEnv())
@@ -173,6 +201,12 @@ func newTestClient(t *testing.T, overrides Options) *Client {
 				Digest:   "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
 				Created:  new(time.Date(2026, 5, 24, 12, 34, 56, 0, time.UTC)),
 				Platform: "linux/amd64",
+			},
+			PreviousManifest: &registry.Manifest{
+				MIMEType: "application/vnd.docker.distribution.manifest.v2+json",
+				Digest:   "sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+				Created:  new(time.Date(2026, 5, 20, 8, 15, 0, 0, time.UTC)),
+				Platform: "linux/arm64",
 			},
 			Metadata: map[string]string{
 				"owner":  "ops",

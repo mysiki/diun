@@ -17,7 +17,7 @@ Send notifications to your Elasticsearch cluster as structured documents.
     ```
 
 | Name             | Default                 | Description                                                                                                                      |
-|------------------|-------------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| ---------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `address`[^1]    | `http://localhost:9200` | Elasticsearch base URL                                                                                                           |
 | `username`       |                         | Elasticsearch username for authentication                                                                                        |
 | `usernameFile`   |                         | Use content of [secret file](../faq.md#secrets-loaded-from-files-and-trailing-newlines) as username if `username` is not defined |
@@ -59,6 +59,10 @@ Each notification is stored as a JSON document with the following structure:
   "digest": "sha256:216e3ae7de4ca8b553eb11ef7abda00651e79e537e85c46108284e5e91673e01",
   "created": "2020-03-26T12:23:56Z",
   "platform": "linux/amd64",
+  "previous_mime_type": "application/vnd.docker.distribution.manifest.list.v2+json",
+  "previous_digest": "sha256:5913d4b5e8dc15430c2f47f40e43ab2ca7f2b8df5eee5db4d5c42311e08dfb79",
+  "previous_created": "2020-03-20T08:15:00Z",
+  "previous_platform": "linux/amd64",
   "client": "diun",
   "metadata": {
     "ctn_command": "diun serve",
@@ -71,6 +75,8 @@ Each notification is stored as a JSON document with the following structure:
   }
 }
 ```
+
+The `previous_*` fields are omitted when no earlier manifest has been recorded.
 
 ## Sample
 

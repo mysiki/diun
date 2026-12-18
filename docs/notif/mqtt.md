@@ -19,7 +19,7 @@ You can send notifications to any MQTT compatible server with the following sett
     ```
 
 | Name           | Default     | Description                                                                                                                        |
-|----------------|-------------|------------------------------------------------------------------------------------------------------------------------------------|
+| -------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `scheme`[^1]   | `mqtt`      | MQTT server scheme (`mqtt`, `mqtts`, `ws` or `wss`)                                                                                |
 | `host`[^1]     | `localhost` | MQTT server host                                                                                                                   |
 | `port`[^1]     | `1883`      | MQTT server port                                                                                                                   |
@@ -51,15 +51,21 @@ The JSON response will look like this:
 {
   "diun_version": "0.3.0",
   "hostname": "myserver",
-  "status": "new",
+  "status": "update",
   "provider": "file",
   "image": "docker.io/crazymax/swarm-cronjob:0.2.1",
   "hub_link": "https://hub.docker.com/r/crazymax/swarm-cronjob",
   "mime_type": "application/vnd.docker.distribution.manifest.v2+json",
   "digest": "sha256:5913d4b5e8dc15430c2f47f40e43ab2ca7f2b8df5eee5db4d5c42311e08dfb79",
   "created": "2019-01-24T10:26:49.152006005Z",
-  "platform": "linux/amd64"
+  "platform": "linux/amd64",
+  "previous_mime_type": "application/vnd.docker.distribution.manifest.v2+json",
+  "previous_digest": "sha256:216e3ae7de4ca8b553eb11ef7abda00651e79e537e85c46108284e5e91673e01",
+  "previous_created": "2019-01-20T08:15:00Z",
+  "previous_platform": "linux/amd64"
 }
 ```
+
+The `previous_*` fields are omitted when no earlier manifest has been recorded.
 
 [^1]: Value required

@@ -13,6 +13,10 @@ DIUN_ENTRY_MIMETYPE=application/vnd.docker.distribution.manifest.list.v2+json
 DIUN_ENTRY_DIGEST=sha256:216e3ae7de4ca8b553eb11ef7abda00651e79e537e85c46108284e5e91673e01
 DIUN_ENTRY_CREATED=2020-03-26 12:23:56 +0000 UTC
 DIUN_ENTRY_PLATFORM=linux/amd64
+DIUN_ENTRY_PREVIOUS_MIMETYPE=application/vnd.docker.distribution.manifest.list.v2+json
+DIUN_ENTRY_PREVIOUS_DIGEST=sha256:5913d4b5e8dc15430c2f47f40e43ab2ca7f2b8df5eee5db4d5c42311e08dfb79
+DIUN_ENTRY_PREVIOUS_CREATED=2020-03-20 08:15:00 +0000 UTC
+DIUN_ENTRY_PREVIOUS_PLATFORM=linux/amd64
 DIUN_ENTRY_METADATA_CTN_COMMAND=diun serve
 DIUN_ENTRY_METADATA_CTN_CREATEDAT=2022-12-29 10:46:20 +0100 CET
 DIUN_ENTRY_METADATA_CTN_ID=7c71187fad11aa06f951dee0ebd6382ee0030a8228929fc7ea2fccc18f940788
@@ -21,6 +25,8 @@ DIUN_ENTRY_METADATA_CTN_SIZE=0B
 DIUN_ENTRY_METADATA_CTN_STATE=running
 DIUN_ENTRY_METADATA_CTN_STATUS=Up Less than a second (health: starting)
 ```
+
+The `DIUN_ENTRY_PREVIOUS_*` variables are omitted when no earlier manifest has been recorded.
 
 ## Configuration
 
@@ -35,7 +41,7 @@ DIUN_ENTRY_METADATA_CTN_STATUS=Up Less than a second (health: starting)
     ```
 
 | Name      | Default | Description                                    |
-|-----------|---------|------------------------------------------------|
+| --------- | ------- | ---------------------------------------------- |
 | `cmd`[^1] |         | Command or script to execute                   |
 | `args`    |         | List of args to pass to `cmd`                  |
 | `dir`     |         | Specifies the working directory of the command |

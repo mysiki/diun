@@ -252,6 +252,10 @@ func (di *Diun) runJobs(group *analysisJob) []model.NotifEntry {
 			Image:    job.RegImage,
 			Metadata: job.Image.Metadata,
 		}
+		if group.baseline.Name != "" {
+			previous := group.baseline
+			entries[i].PreviousManifest = &previous
+		}
 		// Repository watches need credentials to discover tags even if the
 		// configured tag itself would be skipped.
 		if group.authErr != nil && job.Image.WatchMode != registry.WatchModeTag && job.RegImage.Domain != "" {

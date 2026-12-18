@@ -26,14 +26,16 @@ func TestSendPublishesRenderedJSON(t *testing.T) {
 	assert.False(t, mqttClient.retained)
 
 	var payload struct {
-		Status   string `json:"status"`
-		Provider string `json:"provider"`
-		Image    string `json:"image"`
+		Status         string `json:"status"`
+		Provider       string `json:"provider"`
+		Image          string `json:"image"`
+		PreviousDigest string `json:"previous_digest"`
 	}
 	require.NoError(t, json.Unmarshal(mqttClient.payload, &payload))
 	assert.Equal(t, "update", payload.Status)
 	assert.Equal(t, "file", payload.Provider)
 	assert.Equal(t, "docker.io/library/alpine:latest", payload.Image)
+	assert.Equal(t, "sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789", payload.PreviousDigest)
 }
 
 func TestSendReturnsConnectError(t *testing.T) {
@@ -175,5 +177,8 @@ func testEntry(t *testing.T) model.NotifEntry {
 		Status:   model.ImageStatusUpdate,
 		Provider: "file",
 		Image:    image,
+		PreviousManifest: &registry.Manifest{
+			Digest: "sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+		},
 	}
 }

@@ -17,7 +17,7 @@ You can send webhook notifications with the following settings.
     ```
 
 | Name             | Default | Description                                                              |
-|------------------|---------|--------------------------------------------------------------------------|
+| ---------------- | ------- | ------------------------------------------------------------------------ |
 | `endpoint`[^1]   |         | URL of the HTTP request                                                  |
 | `method`[^1]     | `GET`   | HTTP method                                                              |
 | `headers`        |         | Map of additional headers to be sent (key is case insensitive)           |
@@ -51,6 +51,10 @@ The JSON request will look like this:
   "digest": "sha256:216e3ae7de4ca8b553eb11ef7abda00651e79e537e85c46108284e5e91673e01",
   "created": "2020-03-26T12:23:56Z",
   "platform": "linux/amd64",
+  "previous_mime_type": "application/vnd.docker.distribution.manifest.list.v2+json",
+  "previous_digest": "sha256:5913d4b5e8dc15430c2f47f40e43ab2ca7f2b8df5eee5db4d5c42311e08dfb79",
+  "previous_created": "2020-03-20T08:15:00Z",
+  "previous_platform": "linux/amd64",
   "metadata": {
     "ctn_command": "diun serve",
     "ctn_createdat": "2022-12-29 10:22:15 +0100 CET",
@@ -62,5 +66,7 @@ The JSON request will look like this:
   }
 }
 ```
+
+The `previous_*` fields are omitted when no earlier manifest has been recorded.
 
 [^1]: Value required

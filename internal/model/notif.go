@@ -23,11 +23,12 @@ type NotifEntries struct {
 
 // NotifEntry represents a notification entry
 type NotifEntry struct {
-	Status   ImageStatus       `json:"status,omitempty"`
-	Provider string            `json:"provider,omitempty"`
-	Image    registry.Image    `json:"image"`
-	Manifest registry.Manifest `json:"manifest"`
-	Metadata map[string]string `json:"metadata,omitempty"`
+	Status           ImageStatus        `json:"status,omitempty"`
+	Provider         string             `json:"provider,omitempty"`
+	Image            registry.Image     `json:"image"`
+	Manifest         registry.Manifest  `json:"manifest"`
+	PreviousManifest *registry.Manifest `json:"previous_manifest,omitempty"`
+	Metadata         map[string]string  `json:"metadata,omitempty"`
 
 	// updateAvailable records whether this result is an actionable image update.
 	// It is intentionally kept out of serialized notification payloads because

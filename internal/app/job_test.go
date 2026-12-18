@@ -408,6 +408,12 @@ func TestRunJob(t *testing.T) {
 			})
 			require.Equal(t, tt.wantStatus, entry.Status)
 			require.Equal(t, tt.wantUpdate, entry.UpdateAvailable())
+			if tt.cached == "" {
+				require.Nil(t, entry.PreviousManifest)
+			} else {
+				require.NotNil(t, entry.PreviousManifest)
+				require.Equal(t, cached, *entry.PreviousManifest)
+			}
 			if tt.wantHubLink != "" {
 				require.Equal(t, tt.wantHubLink, entry.Image.HubLink)
 			}
@@ -442,6 +448,11 @@ func TestRunJob(t *testing.T) {
 				require.Equal(t, string(tt.wantStatus), payload["status"])
 				require.Equal(t, entry.Image.String(), payload["image"])
 				require.Equal(t, remoteDigest.String(), payload["digest"])
+				if tt.cached == "" {
+					require.NotContains(t, payload, "previous_digest")
+				} else {
+					require.Equal(t, cached.Digest.String(), payload["previous_digest"])
+				}
 			}
 			require.Empty(t, reports)
 		})
